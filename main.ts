@@ -17,11 +17,19 @@ function checkLine(text: string): void {
       `roast line must be ${GATE_MIN}-${GATE_MAX} characters, got ${text.length}`,
     );
   }
+  if (Buffer.byteLength(text, "utf8") > GATE_MAX) {
+    throw new Error(
+      `roast line must be at most ${GATE_MAX} bytes, got ${Buffer.byteLength(text, "utf8")}`,
+    );
+  }
   if (text.trim().length === 0) {
     throw new Error("roast line must not be only whitespace");
   }
   if (text.includes("\n")) {
     throw new Error("roast line must be a single line");
+  }
+  if (!/[.!?]$/.test(text)) {
+    throw new Error("roast line must end with sentence punctuation");
   }
 }
 
@@ -39,6 +47,4 @@ const onDisk = readFileSync(target, "utf8");
 if (onDisk !== ROAST + "\n") {
   throw new Error("entry.txt on disk does not match the roast line");
 }
-if (onDisk.length < GATE_MIN || onDisk.length > GATE_MAX) {
-  throw new Error("entry.txt on disk is outside the 1-200 character gate");
-}
+checkLine(onDisk.trimEnd());
